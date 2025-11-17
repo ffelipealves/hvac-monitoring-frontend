@@ -5,6 +5,8 @@ export interface MonitoringPayload {
   timestamp: string;
   temperature?: number;
   humidity?: number;
+  current?: [];
+  voltage?: [];
   power_consumption?: number;
   extra_data?: Record<string, unknown>;
 }

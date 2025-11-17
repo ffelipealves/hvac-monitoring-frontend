@@ -1,45 +1,77 @@
 "use client";
 
 import { MonitoringPayload } from "@/types/monitoringPayload";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
   Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  Legend,
+  Filler,
+} from "chart.js";
+
+import { Line } from "react-chartjs-2";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Tooltip,
+  Legend,
+  Filler
+);
 
 type TemperatureChartProps = {
   data: MonitoringPayload[];
 };
 
 export default function TemperatureChart({ data }: TemperatureChartProps) {
+  const labels = data.map((d) =>
+    new Date(d.timestamp).toLocaleTimeString("pt-BR")
+  );
+
+  const chartData = {
+    labels,
+    datasets: [
+      {
+        label: "Temperatura",
+        data: data.map((d) => d.temperature),
+        borderColor: "rgb(239, 68, 68)", // vermelho-500
+        backgroundColor: "rgba(239, 68, 68, 0.2)",
+        fill: true,
+        tension: 0.3,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+    },
+    scales: {
+      y: {
+        ticks: {
+          callback: (value: string | number) => `${value} °C`,
+        },
+      },
+    },
+  };
   return (
-    <div className="bg-white rounded-2xl p-4 shadow w-full">
-      <h2 className="text-lg font-semibold mb-3">🌡️ Temperatura</h2>
-      <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis
-            dataKey="timestamp"
-            tickFormatter={(ts) => new Date(ts).toLocaleTimeString()}
-          />
-          <YAxis unit="°C" />
-          <Tooltip
-            labelFormatter={(ts) => new Date(ts).toLocaleString()}
-            formatter={(value) => [`${value} °C`, "Temperatura"]}
-          />
-          <Line
-            type="monotone"
-            dataKey="temperature"
-            stroke="#ef4444"
-            strokeWidth={2}
-            dot={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>🌡️ Temperatura</CardTitle>
+      </CardHeader>
+
+      <CardContent className="h-[250px]">
+        <Line data={chartData} options={chartOptions} />
+      </CardContent>
+    </Card>
   );
 }

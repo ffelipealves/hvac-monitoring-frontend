@@ -1,45 +1,92 @@
 "use client";
 
 import { MonitoringPayload } from "@/types/monitoringPayload";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
 import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
   Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+  Legend,
+  Filler,
+} from "chart.js";
+
+import { Line } from "react-chartjs-2";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Tooltip,
+  Legend,
+  Filler
+);
 
 type HumidityChartProps = {
   data: MonitoringPayload[];
 };
 
 export default function HumidityChart({ data }: HumidityChartProps) {
+  const labels = data.map((d) =>
+    new Date(d.timestamp).toLocaleTimeString("pt-BR")
+  );
+
+  const chartData = {
+    labels,
+    datasets: [
+      {
+        label: "Umidade",
+        data: data.map((d) => d.humidity),
+        borderColor: "rgb(59, 130, 246)", // azul-500
+        backgroundColor: "rgba(147, 197, 253, 0.4)", // azul-300 com opacity
+        fill: true,
+        tension: 0.3,
+      },
+    ],
+  };
+
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+
+  interaction: {
+    mode: "index" as const,
+    intersect: false,
+  },
+
+  hover: {
+    mode: "index" as const,
+    intersect: false,
+  },
+
+  plugins: {
+    legend: { display: false },
+  },
+
+  scales: {
+    y: {
+      ticks: {
+        callback: (value: string | number) => `${value} %`,
+      },
+    },
+  },
+};
+
+
+
   return (
-    <div className="bg-white rounded-2xl p-4 shadow w-full">
-      <h2 className="text-lg font-semibold mb-3">💧 Umidade</h2>
-      <ResponsiveContainer width="100%" height={250}>
-        <AreaChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis
-            dataKey="timestamp"
-            tickFormatter={(ts) => new Date(ts).toLocaleTimeString()}
-          />
-          <YAxis unit="%" />
-          <Tooltip
-            labelFormatter={(ts) => new Date(ts).toLocaleString()}
-            formatter={(value) => [`${value} %`, "Umidade"]}
-          />
-          <Area
-            type="monotone"
-            dataKey="humidity"
-            stroke="#3b82f6"
-            fill="#93c5fd"
-            fillOpacity={0.5}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle>💧 Umidade</CardTitle>
+      </CardHeader>
+
+      <CardContent className="h-[250px]">
+        <Line data={chartData} options={chartOptions} />
+      </CardContent>
+    </Card>
   );
 }

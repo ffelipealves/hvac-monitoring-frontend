@@ -7,6 +7,7 @@ import { MonitoringPayload } from "@/types/monitoringPayload";
 import TemperatureChart from "@/components/charts/TemperatureChart";
 import HumidityChart from "@/components/charts/HumidityChart";
 import PowerConsumptionChart from "@/components/charts/PowerConsumptionChart";
+import SineChart from "@/components/charts/SineChart";
 
 export default function PayloadPage() {
   const { airConditionersId } = useParams();
@@ -19,6 +20,10 @@ export default function PayloadPage() {
       .then(setPayloads)
       .finally(() => setLoading(false));
   }, [airConditionersId]);
+
+  useEffect(()=>{
+    console.log(payloads)
+  },[payloads])
 
   if (loading) return <p className="p-6">Carregando...</p>;
 
@@ -34,11 +39,12 @@ export default function PayloadPage() {
         <div>
           <div className="p-6 flex flex-col gap-6">
             <h1 className="text-2xl font-bold">📊 Dados Monitorados</h1>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TemperatureChart data={payloads} />
               <HumidityChart data={payloads} />
-              <PowerConsumptionChart data={payloads} />
+              {/* <PowerConsumptionChart data={payloads} /> */}
             </div>
+            <SineChart data={payloads}/>
           </div>
           <table className="min-w-full border border-gray-300 rounded-md">
             <thead className="bg-gray-100 text-sm text-left">
